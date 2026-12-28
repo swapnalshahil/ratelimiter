@@ -2,7 +2,7 @@
 
 [Study plan](README.md) · [Day 1 instructions](README.md#day-1) · [Session template](#session-template)
 
-**Current step** — Week 1, Step 1. Verify the development environment.
+**Current step** — Week 1, Step 2. Answer the fixed-window design questions.
 
 **Time budget** — 18 hours per week. Add actual time after each session.
 
@@ -12,10 +12,10 @@ Tick a step when you can show what you did. Append dated entries under the relev
 
 **In-memory Token Bucket** · Planned 18 h · Actual time pending
 
-- [ ] 1. Run the seven [environment checks](README.md#day-1) and record the results below.
+- [x] 1. Run the seven [environment checks](README.md#day-1) and record the results below.
 - [ ] 2. Answer the [five design questions](README.md#first-design-exercise) in your own words.
 - [x] 3a. Initialize Git and connect the local branch to GitHub over SSH.
-- [ ] 3b. Choose the module path, initialize the Go module, and inspect `go.mod`.
+- [x] 3b. Choose the module path, initialize the Go module, and inspect `go.mod`.
 - [ ] 4. Trace a bucket by hand and decide how to represent capacity, refill rate, balance, and elapsed time.
 - [ ] 5. Implement one bucket and write deterministic tests for burst, exhaustion, fractional refill, and the capacity cap.
 - [ ] 6. Synchronize concurrent access and test simultaneous requests.
@@ -27,12 +27,12 @@ Tick a step when you can show what you did. Append dated entries under the relev
 
 | Check | Result |
 | --- | --- |
-| Go version | Pending |
-| GOPATH and GOROOT | Pending |
-| Git version | Pending |
-| Docker and Compose versions | Pending, optional until Week 3 |
-| Project directory and contents | Pending |
-| Chosen module path | Pending |
+| Go version | 1.26.2 (darwin/amd64) |
+| GOPATH and GOROOT | `~/go` and `/usr/local/Cellar/go/1.26.2/libexec` |
+| Git version | 2.50.1 |
+| Docker and Compose versions | 29.4.3 and v5.1.3 |
+| Project directory and contents | `ratelimiter/` contains `.git/`, `.gitignore`, both Markdown files, and `go.mod` |
+| Chosen module path | `github.com/swapnalshahil/ratelimiter` |
 
 ### Design notes
 
@@ -58,6 +58,11 @@ Tick a step when you can show what you did. Append dated entries under the relev
 - Initialized Git on `main` and added `git@github.com:swapnalshahil/ratelimiter.git` as `origin`.
 - Verified SSH access with `git ls-remote` and fetched GitHub's initial commit (`3977ff4`), which contained only `.gitignore`.
 - Set local `main` to track `origin/main`. Both Markdown files remain local until committed and pushed.
+
+**2026-12-28 — Go module initialization**
+
+- Verified the environment and confirmed the module path using `go env GOMOD` and `go list -m`.
+- Reviewed how a package import path combines the exact module path with the package directory relative to the module root.
 
 ## Week 2
 
