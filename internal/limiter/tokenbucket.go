@@ -36,3 +36,28 @@ func NewTokenBucket(capacity, refillRate float64) (*TokenBucket, error) {
 
 	return newBucket, nil
 }
+
+// Allow reports whether a request is permitted and consumes
+// one token if available.
+//
+// Allow is not safe for concurrent use.
+func (b *TokenBucket) Allow() bool {
+	return b.allowAt(time.Now())
+}
+
+// allowAt evaluates a request at the supplied time, enabling
+// deterministic testing of token refill behavior.
+func (b *TokenBucket) allowAt(now time.Time) bool {
+	if now.After(b.lastRefill) {
+		elapsed := now.Sub(b.lastRefill).Seconds()
+		tokensGenerated := elapsed * b.refillRate
+		b.tokens = min(tokensGenerated+b.tokens, b.capacity)
+		b.lastRefill = now
+	}
+
+	if b.tokens < 1 {
+		return false
+	}
+	b.tokens--
+	return true
+}

@@ -2,7 +2,7 @@
 
 [Study plan](README.md) · [Day 1 instructions](README.md#day-1) · [Session template](#session-template)
 
-**Current step** — Week 1, Step 5b. Implement lazy refill and request admission.
+**Current step** — Week 1, Step 5c. Write deterministic tests for the bucket.
 
 **Time budget** — 18 hours per week. Add actual time after each session.
 
@@ -18,7 +18,7 @@ Tick a step when you can show what you did. Append dated entries under the relev
 - [x] 3b. Choose the module path, initialize the Go module, and inspect `go.mod`.
 - [x] 4. Trace a bucket by hand and decide how to represent capacity, refill rate, balance, and elapsed time.
 - [x] 5a. Define the bucket and validate its initial state in `NewTokenBucket`.
-- [ ] 5b. Implement `Allow` and a time-controlled helper for lazy refill.
+- [x] 5b. Implement `Allow` and a time-controlled helper for lazy refill.
 - [ ] 5c. Write deterministic tests for the constructor, burst, exhaustion, fractional refill, and the capacity cap.
 - [ ] 6. Synchronize concurrent access and test simultaneous requests.
 - [ ] 7. Support multiple client identities and test isolation.
@@ -72,6 +72,12 @@ Tick a step when you can show what you did. Append dated entries under the relev
 - Replaced the zero timestamp with `time.Now()` and split configuration validation by field.
 - Build and vet passed. Temporary constructor checks passed for 11 invalid and 2 valid inputs. Repository tests are still pending.
 - Review follow-up: make validation errors specific to each field and leave gateway context to the caller.
+
+**2026-12-30 — Lazy refill and admission**
+
+- Fixed the method call to use the receiver and documented the single-threaded limitation.
+- Build, vet, and formatting checks passed. Temporary tests exercised `Allow` and nine timed requests, including fractional credit, idle refill, and backward timestamps.
+- Next, add permanent tests in `internal/limiter/tokenbucket_test.go`.
 
 ## Week 2
 
