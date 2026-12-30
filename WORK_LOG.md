@@ -2,7 +2,7 @@
 
 [Study plan](README.md) · [Day 1 instructions](README.md#day-1) · [Session template](#session-template)
 
-**Current step** — Week 1, Step 5c. Write deterministic tests for the bucket.
+**Current step** — Week 1, Step 5d. Test admission and refill with controlled timestamps.
 
 **Time budget** — 18 hours per week. Add actual time after each session.
 
@@ -19,7 +19,8 @@ Tick a step when you can show what you did. Append dated entries under the relev
 - [x] 4. Trace a bucket by hand and decide how to represent capacity, refill rate, balance, and elapsed time.
 - [x] 5a. Define the bucket and validate its initial state in `NewTokenBucket`.
 - [x] 5b. Implement `Allow` and a time-controlled helper for lazy refill.
-- [ ] 5c. Write deterministic tests for the constructor, burst, exhaustion, fractional refill, and the capacity cap.
+- [x] 5c. Test successful initialization and invalid constructor inputs.
+- [ ] 5d. Test burst, exhaustion, fractional refill, backward timestamps, and the capacity cap.
 - [ ] 6. Synchronize concurrent access and test simultaneous requests.
 - [ ] 7. Support multiple client identities and test isolation.
 - [ ] 8. Bound memory with idle expiry and an entry limit. Test eviction.
@@ -78,6 +79,11 @@ Tick a step when you can show what you did. Append dated entries under the relev
 - Fixed the method call to use the receiver and documented the single-threaded limitation.
 - Build, vet, and formatting checks passed. Temporary tests exercised `Allow` and nine timed requests, including fractional credit, idle refill, and backward timestamps.
 - Next, add permanent tests in `internal/limiter/tokenbucket_test.go`.
+
+**2026-12-30 — Constructor tests**
+
+- Constructor tests passed, including nine named invalid-input cases. Package statement coverage was 37.5%.
+- The new balance assertion caught an intentionally empty initial bucket in a temporary copy.
 
 ## Week 2
 
