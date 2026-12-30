@@ -3,6 +3,7 @@ package limiter
 import (
 	"math"
 	"testing"
+	"time"
 )
 
 func TestNewTokenBucket(t *testing.T) {
@@ -95,4 +96,116 @@ func TestNewTokenBucketInvalidInput(t *testing.T) {
 
 		})
 	}
+}
+
+func TestTokenBucketInitialBurst(t *testing.T) {
+	bucket, err := NewTokenBucket(2, 2)
+	if err != nil {
+		t.Fatalf("failed to initialize bucket: %v", err)
+	}
+	prevRefill := bucket.lastRefill
+
+	if !bucket.allowAt(prevRefill) {
+		t.Error("expected first request to be allowed")
+	}
+	if !bucket.allowAt(prevRefill) {
+		t.Error("expected second request to be allowed")
+	}
+	if bucket.allowAt(prevRefill) {
+		t.Error("expected third request to be rejected")
+	}
+	t.Logf("remaining tokens, %f", bucket.tokens)
+	if bucket.tokens != 0 {
+		t.Errorf("expected 0 remaining tokens, got %v", bucket.tokens)
+	}
+}
+
+func TestTokenBucketFractionalRefill(t *testing.T) {
+	bucket, err := NewTokenBucket(1, 2)
+	if err != nil {
+		t.Fatalf("error while initialising bucket, %s", err)
+	}
+	start := bucket.lastRefill
+
+	if !bucket.allowAt(start) {
+		t.Error("allowed")
+	}
+	if bucket.allowAt(start.Add(250 * time.Millisecond)) {
+		t.Error("to be allowed")
+	}
+	if bucket.tokens != 0.5 {
+		t.Errorf("expected 0.5 tokens, got %v", bucket.tokens)
+	}
+	if !bucket.allowAt(start.Add(500 * time.Millisecond)) {
+		t.Error("to be allowed")
+	}
+	if bucket.tokens != 0 {
+		t.Errorf("expected 0 remaining tokens, got %v", bucket.tokens)
+	}
+}
+func TestTokenBucketCapacityLimit(t *testing.T) {
+	bucket, err := NewTokenBucket(3, 2)
+	if err != nil {
+		t.Fatalf("error while initialising bucket, %s", err)
+	}
+	start := bucket.lastRefill
+	if !bucket.allowAt(start) {
+		t.Error("first request is allowed")
+	}
+	if !bucket.allowAt(start) {
+		t.Error("second request is allowed")
+	}
+	if !bucket.allowAt(start) {
+		t.Error("third request is allowed")
+	}
+	t.Logf("tokens before 100sec, %f", bucket.tokens)
+	if bucket.tokens != 0 {
+		t.Errorf("expected 0 remaining tokens, got %v", bucket.tokens)
+	}
+
+	if !bucket.allowAt(start.Add(100 * time.Second)) {
+		t.Error("request after 100s is allowed")
+	}
+	t.Logf("tokens after 100sec, %f", bucket.tokens)
+	if bucket.tokens != 2 {
+		t.Errorf("expected 2 remaining tokens, got %v", bucket.tokens)
+	}
+}
+func TestTokenBucketBackwardTime(t *testing.T) {
+	bucket, err := NewTokenBucket(2, 1)
+	if err != nil {
+		t.Fatalf("error while initialising bucket, %s", err)
+	}
+	start := bucket.lastRefill
+	if !bucket.allowAt(start) {
+		t.Error("first request is allowed")
+	}
+
+	if !bucket.allowAt(start.Add(-5 * time.Second)) {
+		t.Error("second request is allowed")
+	}
+	if !bucket.lastRefill.Equal(start) {
+		t.Error("last refill timestamp should not move backward")
+	}
+	if bucket.allowAt(start) {
+		t.Error("third request is not allowed")
+	}
+	if bucket.tokens != 0 {
+		t.Errorf("expected 0 remaining tokens, got %v", bucket.tokens)
+	}
+}
+
+func TestTokenBucketAllow(t *testing.T) {
+	bucket, err := NewTokenBucket(2, 1)
+	if err != nil {
+		t.Fatalf("error while initialising bucket, %s", err)
+	}
+
+	if !bucket.Allow() {
+		t.Error("first request is allowed")
+	}
+	if bucket.tokens != 1 {
+		t.Errorf("expected 1 remaining token, got %v", bucket.tokens)
+	}
+
 }
