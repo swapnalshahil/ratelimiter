@@ -2,6 +2,7 @@ package limiter
 
 import (
 	"math"
+	"sync"
 	"testing"
 	"time"
 )
@@ -206,6 +207,36 @@ func TestTokenBucketAllow(t *testing.T) {
 	}
 	if bucket.tokens != 1 {
 		t.Errorf("expected 1 remaining token, got %v", bucket.tokens)
+	}
+
+}
+
+func TestTokenBucketConcurrentAccess(t *testing.T) {
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	var allowed int
+	bucket, err := NewTokenBucket(100, 1)
+	if err != nil {
+		t.Fatalf("error while initialising bucket, %s", err)
+	}
+	start := bucket.lastRefill
+	for i := 0; i < 1000; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if bucket.allowAt(start) {
+				mu.Lock()
+				allowed++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	if allowed != 100 {
+		t.Errorf("expected 100 allowed requests, got %d", allowed)
+	}
+	if bucket.tokens != 0 {
+		t.Errorf("expected 0 remaining tokens, got %v", bucket.tokens)
 	}
 
 }

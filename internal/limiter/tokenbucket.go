@@ -3,6 +3,7 @@ package limiter
 import (
 	"errors"
 	"math"
+	"sync"
 	"time"
 )
 
@@ -13,6 +14,7 @@ type TokenBucket struct {
 	tokens     float64
 	refillRate float64
 	lastRefill time.Time
+	mu         sync.Mutex
 }
 
 // NewTokenBucket creates a full token bucket with the specified capacity
@@ -40,7 +42,7 @@ func NewTokenBucket(capacity, refillRate float64) (*TokenBucket, error) {
 // Allow reports whether a request is permitted and consumes
 // one token if available.
 //
-// Allow is not safe for concurrent use.
+// Allow is safe for concurrent use.
 func (b *TokenBucket) Allow() bool {
 	return b.allowAt(time.Now())
 }
@@ -48,6 +50,9 @@ func (b *TokenBucket) Allow() bool {
 // allowAt evaluates a request at the supplied time, enabling
 // deterministic testing of token refill behavior.
 func (b *TokenBucket) allowAt(now time.Time) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
 	if now.After(b.lastRefill) {
 		elapsed := now.Sub(b.lastRefill).Seconds()
 		tokensGenerated := elapsed * b.refillRate
